@@ -45,6 +45,9 @@ export default function Footer() {
           <a href="#the-kit" className="hover:text-[#F2DABB] transition-colors">
             The Kit
           </a>
+          <a href="#media" className="hover:text-[#F2DABB] transition-colors">
+            Media
+          </a>
           <a href="#faq" className="hover:text-[#F2DABB] transition-colors">
             FAQ
           </a>

@@ -9,6 +9,7 @@ import YourSpot from '@/components/YourSpot';
 import RunningTotal from '@/components/RunningTotal';
 
 import TheKit from '@/components/TheKit';
+import MediaSection from '@/components/MediaSection';
 import FaqSection from '@/components/FaqSection';
 import CommunityInvite from '@/components/CommunityInvite';
 import JoinCtaSection from '@/components/JoinCtaSection';
@@ -29,6 +30,7 @@ export default function Home() {
       <RunningTotal />
 
       <TheKit />
+      <MediaSection />
       <FaqSection />
       <JoinCtaSection />
       <Footer />
