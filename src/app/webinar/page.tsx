@@ -142,8 +142,10 @@ export default function WebinarPage() {
               return (
                 <li
                   key={title}
-                  className={`group relative overflow-hidden rounded-3xl border-2 border-[#942A45] p-6 pt-8 shadow-[6px_6px_0_#942A45] transition duration-300 hover:-translate-y-1 hover:rotate-0 hover:shadow-[10px_10px_0_#942A45] ${
-                    dark ? 'rotate-[-1.5deg] bg-[#942A45] text-[#F2DABB]' : 'rotate-[1.5deg] bg-[#F2DABB] text-[#942A45]'
+                  className={`group relative overflow-hidden rounded-3xl border-2 border-[#942A45] p-6 pt-8 transition duration-300 hover:-translate-y-1 hover:rotate-0 ${
+                    dark
+                      ? 'rotate-[-1.5deg] bg-[#942A45] text-[#F2DABB] shadow-[6px_6px_0_#F2DABB] hover:shadow-[10px_10px_0_#F2DABB]'
+                      : 'rotate-[1.5deg] bg-[#F2DABB] text-[#942A45] shadow-[6px_6px_0_#942A45] hover:shadow-[10px_10px_0_#942A45]'
                   } ${i % 2 ? 'lg:mt-8' : ''}`}
                 >
                   <span
