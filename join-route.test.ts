@@ -63,6 +63,14 @@ assert.equal(JSON.parse(sent!.init.body as string).data[0].Last_Name, 'Green Lea
 await post({ ...form, modalType: 'talk' });
 assert.equal(JSON.parse(sent!.init.body as string).data[0].Lead_Source, 'RWCC contact');
 
+// the webinar page maps its extra fields onto Leads
+await post({ ...form, modalType: 'webinar', designation: 'Owner', city: 'Pune', question: 'How to scale?' });
+const w = JSON.parse(sent!.init.body as string).data[0];
+assert.equal(w.Lead_Source, 'Webinars');
+assert.equal(w.Designation, 'Owner');
+assert.equal(w.Address_City, 'Pune');
+assert.match(w.Description, /Question for the speaker: How to scale\?/);
+
 // Zoho type-checks Email and kills the whole record with INVALID_DATA if it does
 // not parse. The browser's type="email" is looser and lets "name@company" through.
 // An unusable address must be dropped from the payload, not cost us the lead.

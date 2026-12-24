@@ -19,10 +19,20 @@
  *
  * Env: ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN,
  *      ZOHO_API_DOMAIN (optional, defaults to the India DC).
+ *
+ * Webinar registrations also get the joining link by email and WhatsApp once
+ * the lead is saved; see src/lib/webinar-confirm.ts for its env.
  */
+// Explicit paths so `node --experimental-strip-types join-route.test.ts` can load this too.
+import { after } from 'next/server.js';
+import { sendWebinarConfirmation } from '../../../lib/webinar-confirm.ts';
+
 const LEAD_SOURCE = {
   join: 'RWCC kit', // "Claim Your Spot & Welcome Kit"
   talk: 'RWCC contact', // "Talk to the Chuk Team"
+  // /webinar registration page. Must exist in the Lead_Source picklist; it did
+  // not as of 2026-12-18, and until it is added every webinar lead gets a 502.
+  webinar: 'Webinars',
 } as const;
 
 const API = process.env.ZOHO_API_DOMAIN || 'https://www.zohoapis.in';
@@ -91,6 +101,8 @@ export async function POST(req: Request) {
   const notes = [
     b.outlets && `Outlets: ${text(b.outlets)}`,
     b.isChukCustomer && `Existing Chuk customer: ${text(b.isChukCustomer)}`,
+    b.webinar && `Webinar: ${text(b.webinar)}`,
+    b.question && `Question for the speaker: ${text(b.question)}`,
     rawEmail && !email && `Email as entered (rejected by Zoho): ${rawEmail}`,
   ].filter(Boolean);
 
@@ -99,8 +111,25 @@ export async function POST(req: Request) {
     Company: text(b.restaurantName),
     Phone: text(b.phone),
     Email: email,
-    Lead_Source: b.modalType === 'talk' ? LEAD_SOURCE.talk : LEAD_SOURCE.join,
+    Designation: text(b.designation) || undefined,
+    Address_City: text(b.city) || undefined,
+    Lead_Source:
+      b.modalType === 'talk' ? LEAD_SOURCE.talk
+      : b.modalType === 'webinar' ? LEAD_SOURCE.webinar
+      : LEAD_SOURCE.join,
     Description: notes.join('\n') || undefined,
+  };
+
+  // Runs after the response, so a slow SMTP or WhatsApp call never delays the form.
+  const confirm = () => {
+    if (b.modalType !== 'webinar') return;
+    const send = () => sendWebinarConfirmation({ name: lead.Last_Name, email: lead.Email, phone: lead.Phone });
+    try {
+      after(send);
+    } catch {
+      // after() throws outside a Next request scope, i.e. in the node test.
+      void send();
+    }
   };
 
   try {
@@ -139,6 +168,8 @@ export async function POST(req: Request) {
                 `Contact: ${lead.Last_Name}`,
                 lead.Phone && `Phone: ${lead.Phone}`,
                 lead.Email && `Email: ${lead.Email}`,
+                lead.Designation && `Designation: ${lead.Designation}`,
+                lead.Address_City && `City: ${lead.Address_City}`,
                 ...notes,
               ]
                 .filter(Boolean)
@@ -151,6 +182,7 @@ export async function POST(req: Request) {
         console.error('[join] note on existing lead failed:', note.status, await note.text().catch(() => ''));
         return Response.json({ error: 'could not save your details' }, { status: 502 });
       }
+      confirm();
       return Response.json({ ok: true });
     }
 
@@ -163,5 +195,6 @@ export async function POST(req: Request) {
     return Response.json({ error: 'could not save your details' }, { status: 502 });
   }
 
+  confirm();
   return Response.json({ ok: true });
 }

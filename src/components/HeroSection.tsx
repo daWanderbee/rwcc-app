@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 
 export default function HeroSection() {
   return (
-    <section className="sticky top-0 z-0 flex min-h-screen flex-col items-center justify-center bg-[#F2DABB] w-full pt-20 pb-12 sm:pt-24 sm:pb-16 px-4 sm:px-8 lg:px-12 xl:px-16 overflow-hidden">
+    <section id="hero" className="sticky top-0 z-0 flex min-h-screen flex-col items-center justify-center bg-[#F2DABB] w-full pt-20 pb-12 sm:pt-24 sm:pb-16 px-4 sm:px-8 lg:px-12 xl:px-16 overflow-hidden">
       <div className="w-full max-w-7xl mx-auto relative z-10">
         
         {/* Desktop Layout (lg:grid): Content & CTAs on Left, Logo on Right */}
