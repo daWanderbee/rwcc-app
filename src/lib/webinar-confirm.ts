@@ -133,6 +133,65 @@ async function sendWhatsApp(phone: string, name: string, link: string) {
   if (!res.ok) throw new Error(`whatsapp ${res.status}: ${await res.text().catch(() => '')}`);
 }
 
+// Team alert on every registration: Nandini gets the registrant's details on
+// WhatsApp (utility template, so it lands outside the 24h window) and by email.
+// ponytail: one recipient, hard-coded. Move to env when the list grows.
+const TEAM = { phone: '918795426807', email: 'nandinipal88@gmail.com' };
+const TEAM_TEMPLATE = 'rwcc_webinar_new_registration';
+
+type Lead = { Company: string; Last_Name: string; Designation?: string; Phone: string; Email?: string; Address_City?: string };
+
+/** Template body params, in order: restaurant, contact, designation, phone, email, city. Meta rejects empty params. */
+export function teamAlertFields(l: Lead) {
+  return [l.Company, l.Last_Name, l.Designation, l.Phone, l.Email, l.Address_City].map((v) => v || '-');
+}
+
+async function alertTeamWhatsApp(l: Lead) {
+  const { WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID } = process.env;
+  if (!WHATSAPP_ACCESS_TOKEN || !WHATSAPP_PHONE_NUMBER_ID) return console.warn('[webinar-confirm] WhatsApp not configured, team alert skipped');
+  const res = await fetch(`https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', Authorization: `Bearer ${WHATSAPP_ACCESS_TOKEN}` },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to: TEAM.phone,
+      type: 'template',
+      template: {
+        name: TEAM_TEMPLATE,
+        language: { code: 'en' },
+        components: [{ type: 'body', parameters: teamAlertFields(l).map((text) => ({ type: 'text', text })) }],
+      },
+    }),
+  });
+  if (!res.ok) throw new Error(`whatsapp ${res.status}: ${await res.text().catch(() => '')}`);
+}
+
+async function alertTeamEmail(l: Lead) {
+  const { CHUK_MAIL_RELAY_URL, CHUK_MAIL_RELAY_KEY } = process.env;
+  if (!CHUK_MAIL_RELAY_URL || !CHUK_MAIL_RELAY_KEY) return console.warn('[webinar-confirm] mail relay not configured, team email skipped');
+  const [company, contact, designation, phone, email, city] = teamAlertFields(l);
+  const rows = [['Restaurant', company], ['Contact', contact], ['Designation', designation], ['Phone', phone], ['Email', email], ['City', city]];
+  const res = await fetch(CHUK_MAIL_RELAY_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-rwcc-key': CHUK_MAIL_RELAY_KEY },
+    body: JSON.stringify({
+      to: TEAM.email,
+      subject: `New webinar registration: ${company}`,
+      text: ['New registration for the RWCC webinar.', '', ...rows.map(([k, v]) => `${k}: ${v}`), '', 'The lead is saved in Zoho CRM.'].join('\n'),
+      html: `<p>New registration for the RWCC webinar.</p><table cellpadding="4">${rows.map(([k, v]) => `<tr><td><b>${k}</b></td><td>${esc(v)}</td></tr>`).join('')}</table><p>The lead is saved in Zoho CRM.</p>`,
+    }),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok || !body?.ok) throw new Error(`mail relay ${res.status}: ${JSON.stringify(body)}`);
+}
+
+export async function alertTeam(l: Lead) {
+  const results = await Promise.allSettled([alertTeamWhatsApp(l), alertTeamEmail(l)]);
+  results.forEach((x, i) => {
+    if (x.status === 'rejected') console.error(`[webinar-confirm] team ${i ? 'email' : 'whatsapp'} failed:`, x.reason);
+  });
+}
+
 export async function sendWebinarConfirmation(r: Registrant) {
   const link = process.env.WEBINAR_JOIN_URL;
   if (!link) return console.warn('[webinar-confirm] WEBINAR_JOIN_URL not set, nothing sent');

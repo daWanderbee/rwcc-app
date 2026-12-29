@@ -25,7 +25,7 @@
  */
 // Explicit paths so `node --experimental-strip-types join-route.test.ts` can load this too.
 import { after } from 'next/server.js';
-import { sendWebinarConfirmation } from '../../../lib/webinar-confirm.ts';
+import { alertTeam, sendWebinarConfirmation } from '../../../lib/webinar-confirm.ts';
 
 const LEAD_SOURCE = {
   join: 'RWCC kit', // "Claim Your Spot & Welcome Kit"
@@ -123,7 +123,8 @@ export async function POST(req: Request) {
   // Runs after the response, so a slow SMTP or WhatsApp call never delays the form.
   const confirm = () => {
     if (b.modalType !== 'webinar') return;
-    const send = () => sendWebinarConfirmation({ name: lead.Last_Name, email: lead.Email, phone: lead.Phone });
+    const send = () =>
+      Promise.all([sendWebinarConfirmation({ name: lead.Last_Name, email: lead.Email, phone: lead.Phone }), alertTeam(lead)]);
     try {
       after(send);
     } catch {

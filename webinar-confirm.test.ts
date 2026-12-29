@@ -26,6 +26,13 @@ assert.ok(!e.html.includes('<b>Eve</b>'));
 assert.ok(e.html.includes('https://meet.test/x?a=1&amp;b=2'), 'link is escaped in html');
 assert.ok(e.text.includes('https://meet.test/x?a=1&b=2'), 'plain text keeps the raw link');
 
+const { teamAlertFields } = await import('./src/lib/webinar-confirm.ts');
+assert.deepEqual(
+  teamAlertFields({ Company: 'Cafe', Last_Name: 'Ria', Phone: '98765 43210', Email: undefined, Designation: '', Address_City: 'Pune' }),
+  ['Cafe', 'Ria', '-', '98765 43210', '-', 'Pune'],
+  'empty fields become "-" so Meta accepts the template',
+);
+
 console.log('webinar-confirm: all checks passed');
 
 // Calendar: UTC times, RFC 5545 escaping, and the join link only where asked.
