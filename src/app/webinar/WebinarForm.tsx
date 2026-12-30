@@ -6,9 +6,8 @@ import { googleCalendarUrl, PUBLIC_DETAILS } from '@/lib/webinar-calendar';
 
 const FIELDS = [
   { name: 'contactName', label: 'Full Name', autoComplete: 'name', placeholder: 'Aarav Sharma' },
-  { name: 'restaurantName', label: 'Restaurant / Business Name', autoComplete: 'organization', placeholder: 'The Spice Kitchen' },
+  { name: 'restaurantName', label: 'Restaurant / Business Name', autoComplete: 'organization', placeholder: 'The Spice Kitchen', optional: true },
   { name: 'city', label: 'City', autoComplete: 'address-level2', placeholder: 'New Delhi' },
-  { name: 'designation', label: 'Your Designation', autoComplete: 'organization-title', placeholder: 'Founder / Operations Lead' },
   { name: 'email', label: 'Email Address', autoComplete: 'email', type: 'email', placeholder: 'you@restaurant.com' },
   { name: 'phone', label: 'Contact / WhatsApp Number', autoComplete: 'tel', type: 'tel', placeholder: '+91 98765 43210' },
 ] as const;
@@ -81,14 +80,14 @@ export default function WebinarForm({ webinar, when }: { webinar: string; when: 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {FIELDS.map((f) => (
               <div key={f.name}>
-                <label htmlFor={f.name} className={labelClass}>{f.label} *</label>
+                <label htmlFor={f.name} className={labelClass}>{f.label}{'optional' in f ? '' : ' *'}</label>
                 <input
                   id={f.name}
                   name={f.name}
                   type={'type' in f ? f.type : 'text'}
                   autoComplete={f.autoComplete}
                   placeholder={f.placeholder}
-                  required
+                  required={!('optional' in f)}
                   {...(f.name === 'phone' && { inputMode: 'tel', pattern: '[0-9+ ()-]{10,}', title: 'At least 10 digits' })}
                   className={inputClass}
                 />

@@ -139,7 +139,7 @@ async function sendWhatsApp(phone: string, name: string, link: string) {
 const TEAM = { phone: '918795426807', email: 'nandinipal88@gmail.com' };
 const TEAM_TEMPLATE = 'rwcc_webinar_new_registration';
 
-type Lead = { Company: string; Last_Name: string; Designation?: string; Phone: string; Email?: string; Address_City?: string };
+type Lead = { Company?: string; Last_Name: string; Designation?: string; Phone: string; Email?: string; Address_City?: string };
 
 /** Template body params, in order: restaurant, contact, designation, phone, email, city. Meta rejects empty params. */
 export function teamAlertFields(l: Lead) {

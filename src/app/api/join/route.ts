@@ -78,7 +78,8 @@ function duplicateRecordId(result: ZohoError | undefined) {
 
 export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
-  if (!b?.phone || !b?.restaurantName) {
+  // The webinar form makes the restaurant optional; it still needs a name for Last_Name.
+  if (!b?.phone || !(b?.restaurantName || (b?.modalType === 'webinar' && b?.contactName))) {
     return Response.json({ error: 'restaurantName and phone required' }, { status: 400 });
   }
 
@@ -108,7 +109,7 @@ export async function POST(req: Request) {
 
   const lead = {
     Last_Name: text(b.contactName) || text(b.restaurantName),
-    Company: text(b.restaurantName),
+    Company: text(b.restaurantName) || undefined,
     Phone: text(b.phone),
     Email: email,
     Designation: text(b.designation) || undefined,
@@ -165,7 +166,7 @@ export async function POST(req: Request) {
               Note_Title: `RWCC form: ${lead.Lead_Source}`,
               Note_Content: [
                 `Submitted the RWCC form as "${lead.Lead_Source}".`,
-                `Restaurant: ${lead.Company}`,
+                lead.Company && `Restaurant: ${lead.Company}`,
                 `Contact: ${lead.Last_Name}`,
                 lead.Phone && `Phone: ${lead.Phone}`,
                 lead.Email && `Email: ${lead.Email}`,
