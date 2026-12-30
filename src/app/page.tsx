@@ -15,6 +15,7 @@ import CommunityInvite from '@/components/CommunityInvite';
 import JoinCtaSection from '@/components/JoinCtaSection';
 import Footer from '@/components/Footer';
 import CommunityPlate from '@/components/CommunityPlate';
+import WebinarPopup from '@/components/WebinarPopup';
 
 export default function Home() {
   return (
@@ -35,6 +36,7 @@ export default function Home() {
       <JoinCtaSection />
       <Footer />
       <CommunityPlate />
+      <WebinarPopup />
     </main>
   );
 }
