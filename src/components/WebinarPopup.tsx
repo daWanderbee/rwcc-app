@@ -36,7 +36,7 @@ export default function WebinarPopup() {
       className="m-auto w-[min(90vw,calc(90vh*1000/1350))] max-w-none overflow-visible border-0 bg-transparent p-0 backdrop:bg-[#4A1525]/70"
     >
       <div className="relative">
-        <Link href="/webinar" onClick={close} className="block overflow-hidden rounded-2xl shadow-2xl">
+        <Link href="/webinar" onClick={close} className="block overflow-hidden rounded-2xl shadow-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#F3B343]">
           <Image
             src="/images/webinar-creative.jpg"
             alt="Free webinar with Shreh Madan, Co-founder of Burgrill: Making Your Restaurant the Talk of the Town. Tuesday 5th Jan 2027, 4 PM onwards. Register now."
@@ -48,6 +48,7 @@ export default function WebinarPopup() {
         <button
           type="button"
           onClick={close}
+          autoFocus
           aria-label="Close"
           className="absolute -right-3 -top-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#942A45] text-[#FFF2E0] shadow-lg hover:bg-[#4A1525]"
         >
